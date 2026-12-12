@@ -1,0 +1,590 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ShopZone Admin Dashboard</title>
+
+    <link rel="stylesheet" href="admin.css">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="admin-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <div>
+                    <h2>Shop<span>Zone</span></h2>
+                    <p>Admin Panel</p>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <a href="#dashboard" class="sidebar-link active">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="#products" class="sidebar-link">
+                    <i class="fa-solid fa-box"></i>
+                    <span>Products</span>
+                </a>
+
+                <a href="#orders" class="sidebar-link">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span>Orders</span>
+                </a>
+
+                <a href="#customers" class="sidebar-link">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Customers</span>
+                </a>
+
+                <a href="#reviews" class="sidebar-link">
+                    <i class="fa-solid fa-star"></i>
+                    <span>Reviews</span>
+                </a>
+
+                <a href="#subscribers" class="sidebar-link">
+                    <i class="fa-solid fa-envelope"></i>
+                    <span>Subscribers</span>
+                </a>
+
+                <a href="#settings" class="sidebar-link">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Settings</span>
+                </a>
+
+            </nav>
+
+            <!-- Sidebar Bottom -->
+            <div class="sidebar-promo">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <h3>Manage Your Store Easily!</h3>
+                <p>Grow your business with ShopZone.</p>
+            </div>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Top Navbar -->
+            <header class="topbar">
+
+                <div class="topbar-left">
+                    <button class="menu-btn" id="menu-btn">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+
+                    <h1>Dashboard</h1>
+                </div>
+
+                <div class="topbar-right">
+                    <button class="notification">
+                        <i class="fa-regular fa-bell"></i>
+                    </button>
+
+                    <div class="admin-profile">
+                        <i class="fa-solid fa-circle-user"></i>
+                        <span>Admin</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                </div>
+
+            </header>
+
+
+            <!-- Dashboard -->
+            <section id="dashboard" class="page-section">
+
+                <div class="section-heading">
+                    <h2>Dashboard Overview</h2>
+                    <p>Welcome back! Here is your store summary.</p>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="stats-container">
+
+                    <div class="stat-card">
+                        <div class="stat-icon purple">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                        </div>
+
+                        <div>
+                            <p>Total Orders</p>
+                            <h2 id="total-orders">0</h2>
+                            <span>Store orders</span>
+                        </div>
+                    </div>
+
+
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fa-solid fa-dollar-sign"></i>
+                        </div>
+
+                        <div>
+                            <p>Total Reviews</p>
+                            <h2 id="total-reviews">0</h2>
+                            <span>Customer feedback</span>
+                        </div>
+                    </div>
+
+
+                    <div class="stat-card">
+                        <div class="stat-icon pink">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+
+                        <div>
+                            <p>Subscribers</p>
+                            <h2 id="total-subscribers">0</h2>
+                            <span>Newsletter members</span>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- Dashboard Bottom -->
+                <div class="dashboard-grid">
+
+                    <!-- Sales Chart -->
+                    <div class="content-card sales-card">
+
+                        <div class="card-heading">
+                            <h2>
+                                <i class="fa-solid fa-chart-column"></i>
+                                Sales Overview
+                            </h2>
+
+                            <span>Weekly Overview</span>
+                        </div>
+
+                        <div class="chart-area">
+
+                            <div class="chart-y-labels">
+                                <span>8k</span>
+                                <span>6k</span>
+                                <span>4k</span>
+                                <span>2k</span>
+                                <span>0</span>
+                            </div>
+
+                            <svg viewBox="0 0 700 270"
+                                class="sales-chart"
+                                preserveAspectRatio="none">
+
+                                <defs>
+                                    <linearGradient id="chartFill"
+                                        x1="0" y1="0" x2="0" y2="1">
+
+                                        <stop offset="0%"
+                                            stop-color="#7545ed"
+                                            stop-opacity="0.3"/>
+
+                                        <stop offset="100%"
+                                            stop-color="#7545ed"
+                                            stop-opacity="0.02"/>
+
+                                    </linearGradient>
+                                </defs>
+
+                                <g class="chart-grid">
+                                    <line x1="0" y1="20" x2="700" y2="20"/>
+                                    <line x1="0" y1="75" x2="700" y2="75"/>
+                                    <line x1="0" y1="130" x2="700" y2="130"/>
+                                    <line x1="0" y1="185" x2="700" y2="185"/>
+                                    <line x1="0" y1="240" x2="700" y2="240"/>
+                                </g>
+
+                                <path
+                                    d="M0 185 L115 130 L230 150 L345 137 L460 105 L575 80 L700 40 L700 240 L0 240 Z"
+                                    fill="url(#chartFill)"/>
+
+                                <polyline
+                                    points="0,185 115,130 230,150 345,137 460,105 575,80 700,40"
+                                    fill="none"
+                                    stroke="#7545ed"
+                                    stroke-width="4"
+                                    stroke-linejoin="round"
+                                    stroke-linecap="round"/>
+
+                                <g class="chart-dots">
+                                    <circle cx="0" cy="185" r="6"/>
+                                    <circle cx="115" cy="130" r="6"/>
+                                    <circle cx="230" cy="150" r="6"/>
+                                    <circle cx="345" cy="137" r="6"/>
+                                    <circle cx="460" cy="105" r="6"/>
+                                    <circle cx="575" cy="80" r="6"/>
+                                    <circle cx="700" cy="40" r="6"/>
+                                </g>
+
+                            </svg>
+
+                        </div>
+
+                        <div class="chart-days">
+                            <span>Mon</span>
+                            <span>Tue</span>
+                            <span>Wed</span>
+                            <span>Thu</span>
+                            <span>Fri</span>
+                            <span>Sat</span>
+                            <span>Sun</span>
+                        </div>
+
+                        <p class="chart-note">
+                            Illustrative sales trend (sample chart)
+                        </p>
+
+                    </div>
+
+
+                    <!-- Recent Orders -->
+                    <div class="content-card orders-card">
+
+                        <div class="card-heading">
+                            <h2>
+                                <i class="fa-solid fa-clock-rotate-left"></i>
+                                Recent Orders
+                            </h2>
+
+                            <a href="#orders">View All →</a>
+                        </div>
+
+                        <div class="table-container">
+
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Order</th>
+                                        <th>Customer</th>
+                                        <th>Email</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="recent-orders">
+                                    <tr>
+                                        <td colspan="4" class="empty-message">
+                                            No orders available yet.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Promotional Banner -->
+                <div class="promo-banner">
+
+                    <div class="promo-icon">
+                        <i class="fa-solid fa-tags"></i>
+                    </div>
+
+                    <div class="promo-text">
+                        <h2>Grow Your Business with ShopZone</h2>
+                        <p>Get more customers and increase your sales.</p>
+                    </div>
+
+                    <a href="#products">View Products →</a>
+
+                    <i class="fa-solid fa-laptop promo-laptop"></i>
+
+                </div>
+
+            </section>
+
+
+            <!-- Other Sections -->
+            
+<!-- Products Management Section -->
+<section id="products" class="page-section">
+
+    <div class="section-heading">
+        <h2>Products Management</h2>
+        <p>Add, edit and manage your store products.</p>
+    </div>
+
+    <!-- Add Product Form -->
+    <div class="content-card">
+
+        <h2>Add New Product</h2>
+
+        <form id="product-form">
+
+            <div class="form-group">
+                <label>Product Name</label>
+                <input type="text" id="product-name"
+                    placeholder="Enter product name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Product Price ($)</label>
+                <input type="number" id="product-price"
+                    placeholder="Enter product price"
+                    min="0.01" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+                <label>Product Category</label>
+                <select id="product-category" required>
+                    <option value="">Select Category</option>
+                    <option value="Fashion">Fashion</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Shoes">Shoes</option>
+                    <option value="Beauty">Beauty</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <input type="text" id="product-image"
+    placeholder="Enter image path e.g. camera.JPEG" required>
+            </div>
+
+            <div class="form-group">
+                <label>Product Description</label>
+                <textarea id="product-description"
+                    placeholder="Enter product description"
+                    required></textarea>
+            </div>
+
+            <button type="submit" id="add-product-btn">
+                Add Product
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Products List -->
+    <div class="content-card">
+
+        <div class="card-heading">
+            <h2>All Products</h2>
+            <span id="product-count">0 Products</span>
+        </div>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="products-list">
+                    <tr>
+                        <td colspan="5" class="empty-message">
+                            No products available yet.
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+</section>
+<!-- ================================= -->
+<!-- 1. ORDERS MANAGEMENT SECTION -->
+<!-- ================================= -->
+
+<section id="orders" class="page-section content-card" style="display: none;">
+
+    <h2>Orders Management</h2>
+    <p>View and manage customer orders.</p>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Customer Name</th>
+                    <th>Product</th>
+                    <th>Email</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Total</th>
+                    <th>Address</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="orders-list">
+                <!-- Orders will appear here -->
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- 2. CUSTOMERS MANAGEMENT SECTION -->
+<!-- ================================= -->
+
+<section id="customers" class="page-section content-card" style="display: none;">
+
+    <h2>Customers Management</h2>
+    <p>View your registered customers.</p>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Customer Name</th>
+                    <th>Address</th>
+                    <th>Total Orders</th>
+                </tr>
+            </thead>
+
+            <tbody id="customers-list">
+                <!-- Customers will appear here -->
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- 3. REVIEWS MANAGEMENT SECTION -->
+<!-- ================================= -->
+
+<section id="reviews" class="page-section content-card" style="display: none;">
+
+    <h2>Reviews Management</h2>
+    <p>View customer reviews and ratings.</p>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Customer Name</th>
+                    <th>Email</th>
+                    <th>Rating</th>
+                    <th>Review</th>
+                </tr>
+            </thead>
+
+            <tbody id="reviews-list">
+                <!-- Reviews will appear here -->
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- 4. NEWSLETTER SUBSCRIBERS SECTION -->
+<!-- ================================= -->
+
+<section id="subscribers" class="page-section content-card" style="display: none;">
+
+    <h2>Newsletter Subscribers</h2>
+    <p>View customers who subscribed to your newsletter.</p>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Email Address</th>
+                    <th>Subscription Date</th>
+                </tr>
+            </thead>
+
+            <tbody id="subscribers-list">
+                <!-- Subscribers will appear here -->
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- 5. SETTINGS SECTION -->
+<!-- ================================= -->
+
+<section id="settings" class="page-section content-card" style="display: none;">
+
+    <h2>Store Settings</h2>
+    <p>Manage your basic store information.</p>
+
+    <form id="settings-form">
+
+        <div class="form-group">
+            <label for="store-name">Store Name</label>
+            <input
+                type="text"
+                id="store-name"
+                placeholder="Enter store name"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="admin-email">Admin Email</label>
+            <input
+                type="email"
+                id="admin-email"
+                placeholder="Enter admin email"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="store-currency">Store Currency</label>
+
+            <select id="store-currency">
+                <option value="USD">USD ($)</option>
+                <option value="PKR">PKR (Rs.)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+            </select>
+        </div>
+
+        <button type="submit">Save Settings</button>
+
+        <p id="settings-message"></p>
+
+    </form>
+
+</section>
+        </main>
+
+    </div>
+
+    <script src="admin.js"></script>
+
+</body>
+</html>
+

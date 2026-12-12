@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopZone - Login & Register</title>
+
+    <link rel="stylesheet" href="login.css">
+</head>
+
+<body>
+
+    <div class="auth-container">
+
+        <h1>Welcome to ShopZone!</h1>
+        <p>Create an account or login to continue.</p>
+
+        <!-- Registration Form -->
+        <div class="auth-box">
+
+            <h2>Create Account</h2>
+
+            <form id="register-form">
+
+                <input type="text" id="register-name"
+                    placeholder="Full Name" required>
+
+                <input type="email" id="register-email"
+                    placeholder="Email Address" required>
+
+                <input type="password" id="register-password"
+                    placeholder="Password (minimum 6 characters)" required>
+
+                <button type="submit">Sign Up</button>
+
+                <p id="register-message"></p>
+
+            </form>
+
+        </div>
+
+        <!-- Login Form -->
+        <div class="auth-box">
+
+            <h2>Login</h2>
+
+            <form id="login-form">
+
+                <input type="email" id="login-email"
+                    placeholder="Email Address" required>
+
+                <input type="password" id="login-password"
+                    placeholder="Password" required>
+
+                <button type="submit">Login</button>
+
+                <p id="login-message"></p>
+
+            </form>
+
+        </div>
+
+        <a href="index.html">Back to Home</a>
+
+    </div>
+
+    <script src="login.js"></script>
+
+</body>
+</html>

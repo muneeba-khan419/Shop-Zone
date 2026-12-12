@@ -1,0 +1,132 @@
+
+/* Product Details Page */
+
+.product-details-container {
+    max-width: 1100px;
+    margin: 60px auto;
+    padding: 30px;
+    display: flex;
+    align-items: center;
+    gap: 50px;
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+}
+
+/* Product Image */
+
+.product-details-image {
+    flex: 1;
+}
+
+.product-details-image img {
+    width: 100%;
+    max-width: 450px;
+    height: 400px;
+    object-fit: contain;
+    border-radius: 12px;
+}
+
+/* Product Information */
+
+.product-details-info {
+    flex: 1;
+}
+
+.product-details-info h1 {
+    font-size: 32px;
+    color: #17203d;
+    margin-bottom: 15px;
+}
+
+#detail-price {
+    font-size: 25px;
+    font-weight: bold;
+    color: #e76f00;
+    margin-bottom: 20px;
+}
+
+#detail-description {
+    font-size: 16px;
+    line-height: 1.7;
+    color: #666;
+    margin-bottom: 25px;
+}
+
+.product-details-info label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+#detail-quantity {
+    width: 75px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+
+#detail-add-cart {
+    display: block;
+    padding: 13px 28px;
+    background: #17203d;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+#detail-add-cart:hover {
+    background: #e76f00;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 768px) {
+    .product-details-container {
+        flex-direction: column;
+        margin: 20px;
+        padding: 20px;
+        gap: 25px;
+    }
+
+    .product-details-image img {
+        height: 280px;
+    }
+
+    .product-details-info h1 {
+        font-size: 25px;
+    }
+}
+
+/* Product Details Header */
+body > header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 7%;
+    background: #17203d;
+}
+
+body > header h2 {
+    color: #ffffff;
+    font-size: 26px;
+    margin: 0;
+}
+
+body > header a {
+    color: #ffffff;
+    text-decoration: none;
+    background: #e76f00;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+body > header a:hover {
+    background: #ffffff;
+    color: #17203d;
+}
