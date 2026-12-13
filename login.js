@@ -2,125 +2,186 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     // ==================================
+    // API BASE URL
+    // ==================================
+
+    const API_BASE_URL =
+        "https://shop-zone-production.up.railway.app";
+
+
+    // ==================================
     // 1. USER REGISTRATION
     // ==================================
 
-    const registerForm = document.getElementById("register-form");
-    const registerMessage = document.getElementById("register-message");
+    const registerForm =
+        document.getElementById("register-form");
 
-    registerForm.addEventListener("submit", async function (event) {
+    const registerMessage =
+        document.getElementById("register-message");
 
-        event.preventDefault();
 
-        const name = document.getElementById("register-name").value;
-        const email = document.getElementById("register-email").value;
-        const password = document.getElementById("register-password").value;
+    if (registerForm) {
 
-        try {
+        registerForm.addEventListener("submit", async function (event) {
 
-            const response = await fetch("http://localhost:3001/api/register", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    name: name,
-                    email: email,
-                    password: password
-                })
-            });
+            event.preventDefault();
 
-            const data = await response.json();
+            const name =
+                document.getElementById("register-name").value.trim();
 
-            if (response.ok) {
+            const email =
+                document.getElementById("register-email").value.trim();
 
-                registerMessage.style.color = "green";
-                registerMessage.textContent = data.message;
+            const password =
+                document.getElementById("register-password").value;
 
-                registerForm.reset();
+            try {
 
-            } else {
+                const response = await fetch(
+                    `${API_BASE_URL}/api/register`,
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            name: name,
+                            email: email,
+                            password: password
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (response.ok) {
+
+                    registerMessage.style.color = "green";
+
+                    registerMessage.textContent =
+                        data.message || "Registration successful!";
+
+                    registerForm.reset();
+
+                } else {
+
+                    registerMessage.style.color = "red";
+
+                    registerMessage.textContent =
+                        data.message || "Registration failed.";
+
+                }
+
+            } catch (error) {
 
                 registerMessage.style.color = "red";
-                registerMessage.textContent = data.message;
+
+                registerMessage.textContent =
+                    "Server connection failed. Please try again.";
+
+                console.log("Registration Error:", error);
 
             }
 
-        } catch (error) {
+        });
 
-            registerMessage.style.color = "red";
-            registerMessage.textContent = "Server connection failed.";
-
-            console.log(error);
-
-        }
-
-    });
+    }
 
 
     // ==================================
     // 2. USER LOGIN
     // ==================================
 
-    const loginForm = document.getElementById("login-form");
-    const loginMessage = document.getElementById("login-message");
+    const loginForm =
+        document.getElementById("login-form");
 
-    loginForm.addEventListener("submit", async function (event) {
+    const loginMessage =
+        document.getElementById("login-message");
 
-        event.preventDefault();
 
-        const email = document.getElementById("login-email").value;
-        const password = document.getElementById("login-password").value;
+    if (loginForm) {
 
-        try {
+        loginForm.addEventListener("submit", async function (event) {
 
-            const response = await fetch("http://localhost:3001/api/login", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    email: email,
-                    password: password
-                })
-            });
+            event.preventDefault();
 
-            const data = await response.json();
+            const email =
+                document.getElementById("login-email").value.trim();
 
-            if (response.ok) {
+            const password =
+                document.getElementById("login-password").value;
 
-                // Save login information
-                localStorage.setItem("shopZoneToken", data.token);
+            try {
 
-                localStorage.setItem(
-                    "shopZoneUser",
-                    JSON.stringify(data.user)
+                const response = await fetch(
+                    `${API_BASE_URL}/api/login`,
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            email: email,
+                            password: password
+                        })
+                    }
                 );
 
-                loginMessage.style.color = "green";
-                loginMessage.textContent = "Login successful!";
+                const data = await response.json();
 
-                // Go to home page
-                setTimeout(function () {
-                    window.location.href = "index.html";
-                }, 1000);
+                if (response.ok) {
 
-            } else {
+                    // Save login information
+
+                    localStorage.setItem(
+                        "shopZoneToken",
+                        data.token
+                    );
+
+                    localStorage.setItem(
+                        "shopZoneUser",
+                        JSON.stringify(data.user)
+                    );
+
+                    loginMessage.style.color = "green";
+
+                    loginMessage.textContent =
+                        "Login successful!";
+
+                    // Redirect to home page
+
+                    setTimeout(function () {
+
+                        window.location.href = "index.html";
+
+                    }, 1000);
+
+                } else {
+
+                    loginMessage.style.color = "red";
+
+                    loginMessage.textContent =
+                        data.message || "Login failed.";
+
+                }
+
+            } catch (error) {
 
                 loginMessage.style.color = "red";
-                loginMessage.textContent = data.message;
+
+                loginMessage.textContent =
+                    "Server connection failed. Please try again.";
+
+                console.log("Login Error:", error);
 
             }
 
-        } catch (error) {
+        });
 
-            loginMessage.style.color = "red";
-            loginMessage.textContent = "Server connection failed.";
-
-            console.log(error);
-
-        }
-
-    });
+    }
 
 });
