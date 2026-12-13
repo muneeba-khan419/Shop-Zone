@@ -1,9 +1,13 @@
 
+const API_BASE_URL = "https://shop-zone-production.up.railway.app";
+
 document.addEventListener("DOMContentLoaded", function () {
 
-    // Sidebar Navigation
-    const navLinks = document.querySelectorAll(".sidebar-link");
+    // =====================================
+    // 1. SIDEBAR NAVIGATION
+    // =====================================
 
+    const navLinks = document.querySelectorAll(".sidebar-link");
     const sections = document.querySelectorAll(".page-section");
 
     navLinks.forEach(function (link) {
@@ -12,100 +16,78 @@ document.addEventListener("DOMContentLoaded", function () {
 
             event.preventDefault();
 
-            // Remove active class
             navLinks.forEach(function (item) {
                 item.classList.remove("active");
             });
 
-            // Add active class
             this.classList.add("active");
 
-            // Get selected section ID
             const targetId = this.getAttribute("href");
 
-            // Hide all sections
             sections.forEach(function (section) {
                 section.style.display = "none";
             });
 
-            // Show selected section
             const targetSection = document.querySelector(targetId);
 
             if (targetSection) {
                 targetSection.style.display = "block";
             }
 
-            // Close sidebar on mobile
-            document.querySelector(".sidebar").classList.remove("show");
+            const sidebar = document.querySelector(".sidebar");
 
-            // Update page heading
-            document.querySelector(".topbar h1").textContent =
-                this.querySelector("span").textContent;
+            if (sidebar) {
+                sidebar.classList.remove("show");
+            }
+
+            const heading = document.querySelector(".topbar h1");
+
+            if (heading) {
+                heading.textContent =
+                    this.querySelector("span").textContent;
+            }
 
         });
 
     });
 
 
-    // Mobile Sidebar Toggle
+    // =====================================
+    // 2. MOBILE SIDEBAR
+    // =====================================
+
     const menuBtn = document.getElementById("menu-btn");
 
-    menuBtn.addEventListener("click", function () {
+    if (menuBtn) {
 
-        document.querySelector(".sidebar").classList.toggle("show");
+        menuBtn.addEventListener("click", function () {
 
-    });
+            document.querySelector(".sidebar").classList.toggle("show");
 
-
-    // Dashboard Counts
-    function updateDashboardCounts() {
-
-        const orders = document.querySelector("#orders-list");
-        const reviews = document.querySelector("#reviews-list");
-        const subscribers = document.querySelector("#subscribers-list");
-
-        document.getElementById("total-orders").textContent =
-            orders.children.length;
-
-        document.getElementById("total-reviews").textContent =
-            reviews.children.length;
-
-        document.getElementById("total-subscribers").textContent =
-            subscribers.children.length;
+        });
 
     }
 
-    updateDashboardCounts();
 
-
-    console.log("ShopZone Admin Dashboard Loaded Successfully!");
-
-});
-
-// ==========================================
-// PRODUCTS MANAGEMENT
-// ==========================================
-
-
-    
-document.addEventListener("DOMContentLoaded", function () {
+    // =====================================
+    // 3. PRODUCTS MANAGEMENT
+    // =====================================
 
     const productForm = document.getElementById("product-form");
     const productsList = document.getElementById("products-list");
     const productCount = document.getElementById("product-count");
 
-    if (!productForm || !productsList) return;
-
-    const API_URL = "https://shop-zone-production.up.railway.app/api/products";
-
     let products = [];
 
-    // LOAD PRODUCTS FROM MONGODB
     async function loadProducts() {
+
+        if (!productsList) return;
 
         try {
 
-            const response = await fetch(API_URL);
+            const response = await fetch(
+                `${API_BASE_URL}/api/products`
+            );
 
             if (!response.ok) {
                 throw new Error("Products could not be loaded.");
@@ -118,18 +100,21 @@ document.addEventListener("DOMContentLoaded", function () {
         } catch (error) {
 
             console.log("Products Error:", error);
-            alert("Unable to load products from database.");
 
         }
+
     }
 
 
-    // DISPLAY PRODUCTS
     function displayProducts() {
+
+        if (!productsList) return;
 
         productsList.replaceChildren();
 
-        productCount.textContent = products.length + " Products";
+        if (productCount) {
+            productCount.textContent = products.length + " Products";
+        }
 
         if (products.length === 0) {
 
@@ -154,6 +139,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             image.src = product.image;
             image.alt = product.name;
+
             imageCell.appendChild(image);
 
             const nameCell = document.createElement("td");
@@ -190,325 +176,385 @@ document.addEventListener("DOMContentLoaded", function () {
             productsList.appendChild(row);
 
         });
+
     }
 
 
-    // ADD PRODUCT TO MONGODB
-    productForm.addEventListener("submit", async function (event) {
+    // ADD PRODUCT
 
-        event.preventDefault();
+    if (productForm) {
 
-        const name = document.getElementById("product-name").value.trim();
+        productForm.addEventListener("submit", async function (event) {
 
-        const price = Number(
-            document.getElementById("product-price").value
-        );
+            event.preventDefault();
 
-        const category = document.getElementById("product-category").value;
+            const name =
+                document.getElementById("product-name").value.trim();
 
-        const image = document.getElementById("product-image").value.trim();
-
-        const description = document.getElementById("product-description").value.trim();
-
-        if (
-            !name ||
-            !category ||
-            !image ||
-            !description ||
-            !Number.isFinite(price) ||
-            price <= 0
-        ) {
-
-            alert("Please enter all valid product details.");
-            return;
-        }
-
-        const newProduct = {
-            name: name,
-            price: price,
-            category: category,
-            image: image,
-            description: description
-        };
-
-        try {
-
-            const response = await fetch(API_URL, {
-
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify(newProduct)
-
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Product could not be added.");
-            }
-
-            alert("Product added to MongoDB successfully!");
-
-            productForm.reset();
-
-            await loadProducts();
-
-        } catch (error) {
-
-            alert(error.message);
-            console.log("Add Product Error:", error);
-
-        }
-
-    });
-
-
-    // EDIT AND DELETE PRODUCTS
-    productsList.addEventListener("click", async function (event) {
-
-        const productId = event.target.dataset.id;
-
-        if (!productId) return;
-
-        const product = products.find(function (item) {
-            return item._id === productId;
-        });
-    
-
-        if (!product) return;
-
-
-        // EDIT PRODUCT
-        if (event.target.classList.contains("edit-btn")) {
-
-            const newName = prompt(
-                "Enter new product name:",
-                product.name
+            const price = Number(
+                document.getElementById("product-price").value
             );
 
-            if (newName === null || !newName.trim()) return;
+            const category =
+                document.getElementById("product-category").value;
 
-            const newPrice = prompt(
-                "Enter new product price:",
-                product.price
-            );
+            const image =
+                document.getElementById("product-image").value.trim();
 
-            if (newPrice === null) return;
+            const description =
+                document.getElementById("product-description").value.trim();
 
-            const price = Number(newPrice);
+            if (
+                !name ||
+                !category ||
+                !image ||
+                !description ||
+                !Number.isFinite(price) ||
+                price <= 0
+            ) {
 
-            if (!Number.isFinite(price) || price <= 0) {
-                alert("Please enter a valid price.");
+                alert("Please enter all valid product details.");
                 return;
+
             }
 
-            const updatedProduct = {
-                name: newName.trim(),
+            const newProduct = {
+                name: name,
                 price: price,
-                category: product.category,
-                image: product.image,
-                description: product.description
+                category: category,
+                image: image,
+                description: description
             };
 
             try {
 
                 const response = await fetch(
-                    API_URL + "/" + productId,
+                    `${API_BASE_URL}/api/products`,
                     {
-                        method: "PUT",
-
+                        method: "POST",
                         headers: {
                             "Content-Type": "application/json"
                         },
-
-                        body: JSON.stringify(updatedProduct)
+                        body: JSON.stringify(newProduct)
                     }
                 );
 
                 const data = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(data.message || "Product update failed.");
+                    throw new Error(
+                        data.message || "Product could not be added."
+                    );
                 }
 
-                alert("Product updated successfully!");
+                alert("Product added to MongoDB successfully!");
+
+                productForm.reset();
 
                 await loadProducts();
 
             } catch (error) {
 
                 alert(error.message);
-                console.log(error);
+                console.log("Add Product Error:", error);
 
             }
-        }
+
+        });
+
+    }
 
 
-        // DELETE PRODUCT
-        if (event.target.classList.contains("delete-btn")) {
+    // EDIT AND DELETE PRODUCTS
 
-            const confirmDelete = confirm(
-                "Are you sure you want to delete this product?"
-            );
+    if (productsList) {
 
-            if (!confirmDelete) return;
+        productsList.addEventListener("click", async function (event) {
 
-            try {
+            const productId = event.target.dataset.id;
 
-                const response = await fetch(
-                    API_URL + "/" + productId,
-                    {
-                        method: "DELETE"
-                    }
+            if (!productId) return;
+
+            const product = products.find(function (item) {
+                return item._id === productId;
+            });
+
+            if (!product) return;
+
+
+            // EDIT PRODUCT
+
+            if (event.target.classList.contains("edit-btn")) {
+
+                const newName = prompt(
+                    "Enter new product name:",
+                    product.name
                 );
 
-                const data = await response.json();
+                if (newName === null || !newName.trim()) return;
 
-                if (!response.ok) {
-                    throw new Error(data.message || "Product deletion failed.");
+                const newPrice = prompt(
+                    "Enter new product price:",
+                    product.price
+                );
+
+                if (newPrice === null) return;
+
+                const price = Number(newPrice);
+
+                if (!Number.isFinite(price) || price <= 0) {
+
+                    alert("Please enter a valid price.");
+                    return;
+
                 }
 
-                alert("Product deleted successfully!");
+                const updatedProduct = {
+                    name: newName.trim(),
+                    price: price,
+                    category: product.category,
+                    image: product.image,
+                    description: product.description
+                };
 
-                await loadProducts();
-
-            } catch (error) {
-
-                alert(error.message);
-                console.log(error);
-
-            }
-        }
-
-    });
-
-
-    // LOAD PRODUCTS WHEN PAGE OPENS
-    loadProducts();
-
-});
-
-
-
-
-
-document.addEventListener("DOMContentLoaded", function () {
-
-    // =====================================
-    // 1. LOAD ORDERS FROM BACKEND
-    // =====================================
-
-    
-async function loadOrders() {
-    try {
-        const response = await fetch("http://localhost:3001/api/orders");
-        const orders = await response.json();
-
-        const ordersList = document.getElementById("orders-list");
-        const recentOrders = document.getElementById("recent-orders");
-
-        ordersList.innerHTML = "";
-        recentOrders.innerHTML = "";
-
-        orders.forEach(function (order) {
-
-            // Orders table row
-            const row = document.createElement("tr");
-
-            row.innerHTML = `
-    <td>${order.customerName}</td>
-    <td>${order.productName}</td>
-    <td>${order.customerEmail || "Not available"}</td>
-    <td>$${order.price}</td>
-    <td>${order.quantity}</td>
-    <td>$${order.total}</td>
-    <td>${order.address}</td>
-    <td>
-        <select class="order-status">
-            <option value="Pending" ${order.status === "Pending" ? "selected" : ""}>Pending</option>
-            <option value="Processing" ${order.status === "Processing" ? "selected" : ""}>Processing</option>
-            <option value="Shipped" ${order.status === "Shipped" ? "selected" : ""}>Shipped</option>
-            <option value="Delivered" ${order.status === "Delivered" ? "selected" : ""}>Delivered</option>
-            <option value="Cancelled" ${order.status === "Cancelled" ? "selected" : ""}>Cancelled</option>
-        </select>
-        <button class="update-status">Update</button>
-    </td>
-`;
-
-            ordersList.appendChild(row);
-
-            // Update button functionality
-            const statusSelect = row.querySelector(".order-status");
-            const updateButton = row.querySelector(".update-status");
-
-            updateButton.addEventListener("click", async function () {
                 try {
-                    const updateResponse = await fetch(
-                        `http://localhost:3001/api/orders/${order._id}/status`,
+
+                    const response = await fetch(
+                        `${API_BASE_URL}/api/products/${productId}`,
                         {
-                            method: "PATCH",
+                            method: "PUT",
                             headers: {
                                 "Content-Type": "application/json"
                             },
-                            body: JSON.stringify({
-                                status: statusSelect.value
-                            })
+                            body: JSON.stringify(updatedProduct)
                         }
                     );
 
-                    const result = await updateResponse.json();
+                    const data = await response.json();
 
-                    if (updateResponse.ok) {
-                        alert("Order status updated successfully!");
-                        loadOrders();
-                    } else {
-                        alert(result.message || "Status update failed.");
+                    if (!response.ok) {
+                        throw new Error(
+                            data.message || "Product update failed."
+                        );
                     }
 
+                    alert("Product updated successfully!");
+
+                    await loadProducts();
+
                 } catch (error) {
-                    alert("Error updating order status.");
+
+                    alert(error.message);
                     console.log(error);
+
                 }
-            });
 
-            // Recent orders table
-            const recentRow = document.createElement("tr");
-
-            recentRow.innerHTML = `
-    <td>${order.customerName}</td>
-    <td>${order.customerEmail || "Not available"}</td>
-    <td>${order.productName}</td>
-                <td>$${order.total}</td>
-                <td>${order.status}</td>
-            `;
+            }
 
 
-            recentOrders.appendChild(recentRow);
+            // DELETE PRODUCT
+
+            if (event.target.classList.contains("delete-btn")) {
+
+                const confirmDelete = confirm(
+                    "Are you sure you want to delete this product?"
+                );
+
+                if (!confirmDelete) return;
+
+                try {
+
+                    const response = await fetch(
+                        `${API_BASE_URL}/api/products/${productId}`,
+                        {
+                            method: "DELETE"
+                        }
+                    );
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            data.message || "Product deletion failed."
+                        );
+                    }
+
+                    alert("Product deleted successfully!");
+
+                    await loadProducts();
+
+                } catch (error) {
+
+                    alert(error.message);
+                    console.log(error);
+
+                }
+
+            }
+
         });
 
-        // Return orders for dashboard counts
-        return orders;
-
-    } catch (error) {
-        console.log("Error loading orders:", error);
-        return [];
     }
-}
+
 
     // =====================================
-    // 2. LOAD CUSTOMERS
+    // 4. LOAD ORDERS FROM MONGODB
+    // =====================================
+
+    async function loadOrders() {
+
+        try {
+
+            const response = await fetch(
+                `${API_BASE_URL}/api/orders`
+            );
+
+            if (!response.ok) {
+                throw new Error("Orders could not be loaded.");
+            }
+
+            const orders = await response.json();
+
+            const ordersList =
+                document.getElementById("orders-list");
+
+            const recentOrders =
+                document.getElementById("recent-orders");
+
+            if (ordersList) {
+                ordersList.innerHTML = "";
+            }
+
+            if (recentOrders) {
+                recentOrders.innerHTML = "";
+            }
+
+            orders.forEach(function (order) {
+
+                // Orders Table
+
+                if (ordersList) {
+
+                    const row = document.createElement("tr");
+
+                    row.innerHTML = `
+                        <td>${order.customerName || ""}</td>
+                        <td>${order.productName || ""}</td>
+                        <td>${order.customerEmail || "Not available"}</td>
+                        <td>$${order.price || 0}</td>
+                        <td>${order.quantity || 0}</td>
+                        <td>$${order.total || 0}</td>
+                        <td>${order.address || ""}</td>
+                        <td>
+                            <select class="order-status">
+                                <option value="Pending" ${order.status === "Pending" ? "selected" : ""}>Pending</option>
+                                <option value="Processing" ${order.status === "Processing" ? "selected" : ""}>Processing</option>
+                                <option value="Shipped" ${order.status === "Shipped" ? "selected" : ""}>Shipped</option>
+                                <option value="Delivered" ${order.status === "Delivered" ? "selected" : ""}>Delivered</option>
+                                <option value="Cancelled" ${order.status === "Cancelled" ? "selected" : ""}>Cancelled</option>
+                            </select>
+                            <button class="update-status">Update</button>
+                        </td>
+                    `;
+
+                    ordersList.appendChild(row);
+
+                    const statusSelect =
+                        row.querySelector(".order-status");
+
+                    const updateButton =
+                        row.querySelector(".update-status");
+
+
+                    // UPDATE ORDER STATUS
+
+                    updateButton.addEventListener("click", async function () {
+
+                        try {
+
+                            const updateResponse = await fetch(
+                                `${API_BASE_URL}/api/orders/${order._id}/status`,
+                                {
+                                    method: "PATCH",
+                                    headers: {
+                                        "Content-Type": "application/json"
+                                    },
+                                    body: JSON.stringify({
+                                        status: statusSelect.value
+                                    })
+                                }
+                            );
+
+                            const result = await updateResponse.json();
+
+                            if (!updateResponse.ok) {
+                                throw new Error(
+                                    result.message || "Status update failed."
+                                );
+                            }
+
+                            alert("Order status updated successfully!");
+
+                            await loadOrders();
+
+                        } catch (error) {
+
+                            alert(error.message);
+                            console.log("Status Update Error:", error);
+
+                        }
+
+                    });
+
+                }
+
+
+                // RECENT ORDERS
+
+                if (recentOrders) {
+
+                    const recentRow = document.createElement("tr");
+
+                    recentRow.innerHTML = `
+                        <td>${order.customerName || ""}</td>
+                        <td>${order.customerEmail || "Not available"}</td>
+                        <td>${order.productName || ""}</td>
+                        <td>$${order.total || 0}</td>
+                        <td>${order.status || "Pending"}</td>
+                    `;
+
+                    recentOrders.appendChild(recentRow);
+
+                }
+
+            });
+
+            return orders;
+
+        } catch (error) {
+
+            console.log("Error loading orders:", error);
+            return [];
+
+        }
+
+    }
+
+
+    // =====================================
+    // 5. LOAD CUSTOMERS
     // =====================================
 
     async function loadCustomers() {
+
         try {
-            const response = await fetch("http://localhost:3001/api/orders");
+
+            const response = await fetch(
+                `${API_BASE_URL}/api/orders`
+            );
 
             if (!response.ok) {
-                throw new Error("Customers could not be loaded");
+                throw new Error("Customers could not be loaded.");
             }
 
             const orders = await response.json();
@@ -516,35 +562,50 @@ async function loadOrders() {
             const customersList =
                 document.getElementById("customers-list");
 
+            if (!customersList) return;
+
             customersList.innerHTML = "";
 
-            // Create unique customers from orders
             const customers = [];
 
             orders.forEach(function (order) {
+
                 const existingCustomer = customers.find(function (customer) {
+
                     return customer.customerName === order.customerName &&
                         customer.address === order.address;
+
                 });
 
                 if (existingCustomer) {
+
                     existingCustomer.totalOrders++;
+
                 } else {
+
                     customers.push({
                         customerName: order.customerName,
                         address: order.address,
                         totalOrders: 1
                     });
+
                 }
+
             });
 
+
             if (customers.length === 0) {
+
                 customersList.innerHTML =
                     '<tr><td colspan="3">No customers available yet.</td></tr>';
+
                 return;
+
             }
 
+
             customers.forEach(function (customer) {
+
                 const row = document.createElement("tr");
 
                 [
@@ -552,30 +613,41 @@ async function loadOrders() {
                     customer.address,
                     customer.totalOrders
                 ].forEach(function (value) {
+
                     const cell = document.createElement("td");
                     cell.textContent = value ?? "";
+
                     row.appendChild(cell);
+
                 });
 
                 customersList.appendChild(row);
+
             });
 
         } catch (error) {
+
             console.log("Customers Error:", error);
+
         }
+
     }
 
 
     // =====================================
-    // 3. LOAD CUSTOMER REVIEWS
+    // 6. LOAD CUSTOMER REVIEWS
     // =====================================
 
     async function loadReviews() {
+
         try {
-            const response = await fetch("http://localhost:3001/api/reviews");
+
+            const response = await fetch(
+                `${API_BASE_URL}/api/reviews`
+            );
 
             if (!response.ok) {
-                throw new Error("Reviews could not be loaded");
+                throw new Error("Reviews could not be loaded.");
             }
 
             const reviews = await response.json();
@@ -583,15 +655,21 @@ async function loadOrders() {
             const reviewsList =
                 document.getElementById("reviews-list");
 
+            if (!reviewsList) return [];
+
             reviewsList.innerHTML = "";
 
             if (reviews.length === 0) {
+
                 reviewsList.innerHTML =
                     '<tr><td colspan="4">No reviews available yet.</td></tr>';
+
                 return reviews;
+
             }
 
             reviews.forEach(function (review) {
+
                 const row = document.createElement("tr");
 
                 [
@@ -600,35 +678,44 @@ async function loadOrders() {
                     review.rating + " / 5",
                     review.reviewText
                 ].forEach(function (value) {
+
                     const cell = document.createElement("td");
                     cell.textContent = value ?? "";
+
                     row.appendChild(cell);
+
                 });
 
                 reviewsList.appendChild(row);
+
             });
 
             return reviews;
 
         } catch (error) {
+
             console.log("Reviews Error:", error);
             return [];
+
         }
+
     }
 
 
     // =====================================
-    // 4. LOAD NEWSLETTER SUBSCRIBERS
+    // 7. LOAD NEWSLETTER SUBSCRIBERS
     // =====================================
 
     async function loadSubscribers() {
+
         try {
+
             const response = await fetch(
-                "http://localhost:3001/api/newsletter"
+                `${API_BASE_URL}/api/newsletter`
             );
 
             if (!response.ok) {
-                throw new Error("Subscribers could not be loaded");
+                throw new Error("Subscribers could not be loaded.");
             }
 
             const subscribers = await response.json();
@@ -636,15 +723,21 @@ async function loadOrders() {
             const subscribersList =
                 document.getElementById("subscribers-list");
 
+            if (!subscribersList) return [];
+
             subscribersList.innerHTML = "";
 
             if (subscribers.length === 0) {
+
                 subscribersList.innerHTML =
                     '<tr><td colspan="2">No subscribers available yet.</td></tr>';
+
                 return subscribers;
+
             }
 
             subscribers.forEach(function (subscriber) {
+
                 const row = document.createElement("tr");
 
                 const emailCell = document.createElement("td");
@@ -660,22 +753,27 @@ async function loadOrders() {
                 row.appendChild(dateCell);
 
                 subscribersList.appendChild(row);
+
             });
 
             return subscribers;
 
         } catch (error) {
+
             console.log("Subscribers Error:", error);
             return [];
+
         }
+
     }
 
 
     // =====================================
-    // 5. STORE SETTINGS
+    // 8. STORE SETTINGS
     // =====================================
 
-    const settingsForm = document.getElementById("settings-form");
+    const settingsForm =
+        document.getElementById("settings-form");
 
     const savedSettings = JSON.parse(
         localStorage.getItem("shopZoneSettings") || "{}"
@@ -692,14 +790,22 @@ async function loadOrders() {
         document.getElementById("store-currency").value =
             savedSettings.currency || "USD";
 
+
         settingsForm.addEventListener("submit", function (event) {
 
             event.preventDefault();
 
             const settings = {
-                storeName: document.getElementById("store-name").value,
-                adminEmail: document.getElementById("admin-email").value,
-                currency: document.getElementById("store-currency").value
+
+                storeName:
+                    document.getElementById("store-name").value,
+
+                adminEmail:
+                    document.getElementById("admin-email").value,
+
+                currency:
+                    document.getElementById("store-currency").value
+
             };
 
             localStorage.setItem(
@@ -711,11 +817,12 @@ async function loadOrders() {
                 "Settings saved successfully!";
 
         });
+
     }
 
 
     // =====================================
-    // 6. UPDATE DASHBOARD COUNTS
+    // 9. UPDATE DASHBOARD COUNTS
     // =====================================
 
     async function updateCounts() {
@@ -724,18 +831,39 @@ async function loadOrders() {
         const reviews = await loadReviews();
         const subscribers = await loadSubscribers();
 
-        document.getElementById("total-orders").textContent =
-            orders.length;
+        const totalOrders =
+            document.getElementById("total-orders");
 
-        document.getElementById("total-reviews").textContent =
-            reviews.length;
+        const totalReviews =
+            document.getElementById("total-reviews");
 
-        document.getElementById("total-subscribers").textContent =
-            subscribers.length;
+        const totalSubscribers =
+            document.getElementById("total-subscribers");
+
+        if (totalOrders) {
+            totalOrders.textContent = orders.length;
+        }
+
+        if (totalReviews) {
+            totalReviews.textContent = reviews.length;
+        }
+
+        if (totalSubscribers) {
+            totalSubscribers.textContent = subscribers.length;
+        }
 
         await loadCustomers();
+
     }
 
+
+    // =====================================
+    // 10. LOAD ALL DATA
+    // =====================================
+
+    loadProducts();
     updateCounts();
+
+    console.log("ShopZone Admin Dashboard Loaded Successfully!");
 
 });
