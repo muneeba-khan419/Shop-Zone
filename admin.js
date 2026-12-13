@@ -96,7 +96,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (!productForm || !productsList) return;
 
-    const API_URL = "http://localhost:3001/api/products";
+    const API_URL = "https://shop-zone-production.up.railway.app/api/products";
 
     let products = [];
 
