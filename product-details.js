@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     // Get products from MongoDB
     try {
-        const response = await fetch("http://localhost:3001/api/products");
+        const response = await fetch("https://shop-zone-production.up.railway.app/api/products");
 
         if (!response.ok) {
             throw new Error("Could not load products");
