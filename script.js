@@ -190,7 +190,7 @@ const customerEmail = savedUser.email;
         for (const item of cart) {
 
             const response = await fetch(
-                "http://localhost:3001/api/orders",
+                "https://shop-zone-production.up.railway.app/api/orders",
                 {
                     method: "POST",
                     headers: {
