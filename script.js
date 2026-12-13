@@ -245,7 +245,7 @@ const customerEmail = savedUser.email;
         try {
 
             const response = await fetch(
-                "http://localhost:3001/api/products"
+                "https://shop-zone-production.up.railway.app/api/products"
             );
 
             if (!response.ok) {
