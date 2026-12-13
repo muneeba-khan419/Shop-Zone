@@ -14,7 +14,7 @@ const app = express();
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("./models/user");
-const PORT = 3001;
+const PORT = process.env.PORT || 3001;
 
 // Allow server to receive JSON data
 app.use(express.json());
