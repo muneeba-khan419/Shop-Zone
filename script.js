@@ -1,3 +1,6 @@
+
+const API_BASE_URL = "https://shop-zone-production.up.railway.app";
+
 document.addEventListener("DOMContentLoaded", function () {
 
     // ==========================================
@@ -17,7 +20,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Create cart display panel
     const cartPanel = document.createElement("div");
-
     cartPanel.id = "shopzone-cart-panel";
 
     cartPanel.style.cssText = `
@@ -47,7 +49,9 @@ document.addEventListener("DOMContentLoaded", function () {
             return total + item.quantity;
         }, 0);
 
-        cartCount.textContent = totalItems;
+        if (cartCount) {
+            cartCount.textContent = totalItems;
+        }
     }
 
     // Display cart products
@@ -157,83 +161,86 @@ document.addEventListener("DOMContentLoaded", function () {
             cursor: pointer;
         `;
 
-       checkoutButton.addEventListener("click", async function () {
+        // CHECKOUT
+        checkoutButton.addEventListener("click", async function () {
 
-    if (cart.length === 0) {
-        alert("Your cart is empty!");
-        return;
-    }
+            if (cart.length === 0) {
+                alert("Your cart is empty!");
+                return;
+            }
 
-    const savedUser = JSON.parse(localStorage.getItem("shopZoneUser"));
-
-if (!savedUser) {
-    alert("Please login before placing an order.");
-    window.location.href = "login.html";
-    return;
-}
-
-const customerName = savedUser.name;
-const customerEmail = savedUser.email;
-    if (!customerName || !customerName.trim()) {
-        alert("Please enter your name.");
-        return;
-    }
-
-    const address = prompt("Enter your delivery address:");
-    if (!address || !address.trim()) {
-        alert("Please enter your address.");
-        return;
-    }
-
-    try {
-
-        for (const item of cart) {
-
-            const response = await fetch(
-                "https://shop-zone-production.up.railway.app/api/orders",
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        customerName: customerName.trim(),
-                        productName: item.name,
-                        customerEmail: customerEmail,
-                        price: item.price,
-                        quantity: item.quantity,
-                        address: address.trim()
-                    })
-                }
+            const savedUser = JSON.parse(
+                localStorage.getItem("shopZoneUser")
             );
 
-            if (!response.ok) {
-                throw new Error("Order could not be placed.");
+            if (!savedUser) {
+                alert("Please login before placing an order.");
+                window.location.href = "login.html";
+                return;
             }
-        }
 
-        alert("Your order has been placed successfully!");
+            const customerName = savedUser.name;
+            const customerEmail = savedUser.email;
 
-        cart = [];
-        updateCart();
-        showCart();
+            if (!customerName || !customerName.trim()) {
+                alert("Please enter your name.");
+                return;
+            }
 
-    } catch (error) {
+            const address = prompt("Enter your delivery address:");
 
-        alert("Something went wrong: " + error.message);
+            if (!address || !address.trim()) {
+                alert("Please enter your address.");
+                return;
+            }
 
-    }
+            try {
 
-});
+                for (const item of cart) {
 
+                    const response = await fetch(
+                        `${API_BASE_URL}/api/orders`,
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                customerName: customerName.trim(),
+                                productName: item.name,
+                                customerEmail: customerEmail,
+                                price: item.price,
+                                quantity: item.quantity,
+                                address: address.trim()
+                            })
+                        }
+                    );
+
+                    if (!response.ok) {
+                        throw new Error("Order could not be placed.");
+                    }
+                }
+
+                alert("Your order has been placed successfully!");
+
+                cart = [];
+                updateCart();
+                showCart();
+
+            } catch (error) {
+
+                alert("Something went wrong: " + error.message);
+                console.error("Checkout Error:", error);
+
+            }
+
+        });
 
         cartPanel.appendChild(checkoutButton);
     }
 
-   
-    
     // ==========================================
-    // LOAD PRODUCTS FROM MONGODB
+    // 2. LOAD PRODUCTS FROM MONGODB
     // ==========================================
 
     const productContainer = document.querySelector(".product-container");
@@ -245,7 +252,7 @@ const customerEmail = savedUser.email;
         try {
 
             const response = await fetch(
-                "https://shop-zone-production.up.railway.app/api/products"
+                `${API_BASE_URL}/api/products`
             );
 
             if (!response.ok) {
@@ -274,22 +281,26 @@ const customerEmail = savedUser.email;
                 rating.className = "rating";
                 rating.textContent = "★★★★★";
 
-                
-const button = document.createElement("button");
-button.textContent = "Add to Cart";
+                const button = document.createElement("button");
+                button.textContent = "Add to Cart";
 
-const detailsButton = document.createElement("button");
-detailsButton.textContent = "View Details";
+                const detailsButton = document.createElement("button");
+                detailsButton.textContent = "View Details";
 
-detailsButton.addEventListener("click", function (event) {
+                detailsButton.addEventListener("click", function (event) {
+                    event.stopPropagation();
+                    window.location.href =
+                        "product-details.html?id=" + product._id;
+                });
 
-    event.stopPropagation();
-
-    window.location.href = "product-details.html?id=" + product._id;
-
-});
-
-card.append(image, name, price, rating, button, detailsButton);
+                card.append(
+                    image,
+                    name,
+                    price,
+                    rating,
+                    button,
+                    detailsButton
+                );
 
                 productContainer.appendChild(card);
 
@@ -306,7 +317,7 @@ card.append(image, name, price, rating, button, detailsButton);
     loadProducts();
 
     // ==========================================
-    // 2. PRODUCT SEARCH
+    // 3. PRODUCT SEARCH
     // ==========================================
 
     const searchInput = document.querySelector(".search-box input");
@@ -324,11 +335,8 @@ card.append(image, name, price, rating, button, detailsButton);
                 const productName =
                     product.querySelector("h3").textContent.toLowerCase();
 
-                if (productName.includes(searchValue)) {
-                    product.style.display = "";
-                } else {
-                    product.style.display = "none";
-                }
+                product.style.display =
+                    productName.includes(searchValue) ? "" : "none";
 
             });
 
@@ -348,9 +356,8 @@ card.append(image, name, price, rating, button, detailsButton);
 
     }
 
-
     // ==========================================
-    // ADD PRODUCTS TO CART
+    // 4. ADD PRODUCTS TO CART
     // ==========================================
 
     if (productContainer) {
@@ -359,21 +366,23 @@ card.append(image, name, price, rating, button, detailsButton);
 
             const button = event.target.closest("button");
 
-            if (!button) return;
+            if (!button || button.textContent.trim() !== "Add to Cart") {
+                return;
+            }
 
             const card = button.closest(".product-card");
 
             if (!card) return;
 
             const productName = card.querySelector("h3").textContent;
-
             const priceText = card.querySelector(".price").textContent;
 
             const productPrice = parseFloat(
                 priceText.replace(/[^0-9.]/g, "")
             );
 
-            const productImage = card.querySelector("img").getAttribute("src");
+            const productImage =
+                card.querySelector("img").getAttribute("src");
 
             const existingProduct = cart.find(function (item) {
                 return item.name === productName;
@@ -402,8 +411,7 @@ card.append(image, name, price, rating, button, detailsButton);
 
     }
 
-
-    // Open cart when customer clicks cart icon
+    // Open cart
     if (cartButton) {
 
         cartButton.style.cursor = "pointer";
@@ -417,93 +425,111 @@ card.append(image, name, price, rating, button, detailsButton);
 
     updateCart();
 
-
-    
     // ==========================================
-    // 3. CUSTOMER REVIEWS
+    // 5. CUSTOMER REVIEWS
     // ==========================================
 
     const reviewForm = document.querySelector(".write-review form");
 
-if (reviewForm) {
+    if (reviewForm) {
 
-    const submitReviewButton =
-        reviewForm.querySelector("button");
+        const submitReviewButton = reviewForm.querySelector("button");
 
-    submitReviewButton.addEventListener("click", async function (event) {
+        submitReviewButton.addEventListener("click", async function (event) {
 
-        event.preventDefault();
+            event.preventDefault();
 
-        const name = document.querySelector("#customer-name").value.trim();
-        const email = document.querySelector("#customer-email").value.trim();
-        const rating = Number(document.querySelector("#customer-rating").value);
-        const reviewText = document.querySelector("#customer-review").value.trim();
+            const name =
+                document.querySelector("#customer-name").value.trim();
 
-        if (!name || !email || !rating || !reviewText) {
-            alert("Please fill in all review fields.");
-            return;
-        }
+            const email =
+                document.querySelector("#customer-email").value.trim();
 
-        if (!document.querySelector("#customer-email").checkValidity()) {
-            alert("Please enter a valid email address.");
-            return;
-        }
+            const rating =
+                Number(document.querySelector("#customer-rating").value);
 
-        try {
+            const reviewText =
+                document.querySelector("#customer-review").value.trim();
 
-            const response = await fetch("http://localhost:3001/api/reviews", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    name,
-                    email,
-                    rating,
-                    reviewText
-                })
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Review could not be saved.");
+            if (!name || !email || !rating || !reviewText) {
+                alert("Please fill in all review fields.");
+                return;
             }
 
-            const reviewCard = document.createElement("div");
-            reviewCard.className = "review-card";
+            if (!document.querySelector("#customer-email").checkValidity()) {
+                alert("Please enter a valid email address.");
+                return;
+            }
 
-            const stars = document.createElement("div");
-            stars.className = "stars";
-            stars.textContent = "★".repeat(rating);
+            try {
 
-            const paragraph = document.createElement("p");
-            paragraph.textContent = reviewText;
+                const response = await fetch(
+                    `${API_BASE_URL}/api/reviews`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            name,
+                            email,
+                            rating,
+                            reviewText
+                        })
+                    }
+                );
 
-            const customerName = document.createElement("h3");
-            customerName.textContent = name;
+                const data = await response.json();
 
-            const verified = document.createElement("span");
-            verified.textContent = "New Customer Review";
+                if (!response.ok) {
+                    throw new Error(
+                        data.message || "Review could not be saved."
+                    );
+                }
 
-            reviewCard.append(stars, paragraph, customerName, verified);
+                const reviewCard = document.createElement("div");
+                reviewCard.className = "review-card";
 
-            document.querySelector(".review-container").appendChild(reviewCard);
+                const stars = document.createElement("div");
+                stars.className = "stars";
+                stars.textContent = "★".repeat(rating);
 
-            reviewForm.reset();
+                const paragraph = document.createElement("p");
+                paragraph.textContent = reviewText;
 
-            alert("Thank you! Your review has been saved successfully.");
+                const customerName = document.createElement("h3");
+                customerName.textContent = name;
 
-        } catch (error) {
-            console.error("Review Error:", error);
-            alert(error.message);
-        }
+                const verified = document.createElement("span");
+                verified.textContent = "New Customer Review";
 
-    });
+                reviewCard.append(
+                    stars,
+                    paragraph,
+                    customerName,
+                    verified
+                );
 
-}
+                document.querySelector(".review-container")
+                    .appendChild(reviewCard);
+
+                reviewForm.reset();
+
+                alert("Thank you! Your review has been saved successfully.");
+
+            } catch (error) {
+
+                console.error("Review Error:", error);
+                alert(error.message);
+
+            }
+
+        });
+
+    }
+
     // ==========================================
-    // 5. HERO IMAGE SLIDER
+    // 6. HERO IMAGE SLIDER
     // ==========================================
 
     const heroSlides = document.querySelectorAll(".hero-slide");
@@ -527,77 +553,79 @@ if (reviewForm) {
         }, 4000);
 
     }
+
     // ==========================================
-// 4. NEWSLETTER SUBSCRIPTION
-// ==========================================
+    // 7. NEWSLETTER SUBSCRIPTION
+    // ==========================================
 
-const newsletter = document.querySelector(".newsletter");
+    const newsletter = document.querySelector(".newsletter");
 
-if (newsletter) {
+    if (newsletter) {
 
-    const emailInput =
-        newsletter.querySelector('input[type="email"]');
+        const emailInput =
+            newsletter.querySelector('input[type="email"]');
 
-    const subscribeButton =
-        newsletter.querySelector("button");
+        const subscribeButton =
+            newsletter.querySelector("button");
 
-    if (emailInput && subscribeButton) {
+        if (emailInput && subscribeButton) {
 
-        subscribeButton.addEventListener("click", async function (event) {
+            subscribeButton.addEventListener("click", async function (event) {
 
-            event.preventDefault();
+                event.preventDefault();
 
-            const email = emailInput.value.trim();
+                const email = emailInput.value.trim();
 
-            if (!email) {
-                alert("Please enter your email address.");
-                return;
-            }
-
-            if (!emailInput.checkValidity()) {
-                alert("Please enter a valid email address.");
-                return;
-            }
-
-            try {
-
-                const response = await fetch(
-                    "http://localhost:3001/api/newsletter",
-                    {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify({ email })
-                    }
-                );
-
-                const data = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(data.message);
+                if (!email) {
+                    alert("Please enter your email address.");
+                    return;
                 }
 
-                alert("Thank you for subscribing to ShopZone!");
+                if (!emailInput.checkValidity()) {
+                    alert("Please enter a valid email address.");
+                    return;
+                }
 
-                emailInput.value = "";
+                try {
 
-            } catch (error) {
+                    const response = await fetch(
+                        `${API_BASE_URL}/api/newsletter`,
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({ email })
+                        }
+                    );
 
-                alert(error.message);
-                console.error("Newsletter Error:", error);
+                    const data = await response.json();
 
-            }
+                    if (!response.ok) {
+                        throw new Error(
+                            data.message || "Subscription failed."
+                        );
+                    }
 
-        });
+                    alert("Thank you for subscribing to ShopZone!");
+
+                    emailInput.value = "";
+
+                } catch (error) {
+
+                    alert(error.message);
+                    console.error("Newsletter Error:", error);
+
+                }
+
+            });
+
+        }
 
     }
 
-}
-
-
     // ==========================================
-    // 6. NAVIGATION ACTIVE LINK
+    // 8. NAVIGATION ACTIVE LINK
     // ==========================================
 
     const navLinks = document.querySelectorAll(".navigation a");
@@ -616,44 +644,41 @@ if (newsletter) {
 
     });
 
+    // ==========================================
+    // 9. SMOOTH SCROLL
+    // ==========================================
+
+    document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+
+        link.addEventListener("click", function (event) {
+
+            const target = document.querySelector(
+                link.getAttribute("href")
+            );
+
+            if (target) {
+
+                event.preventDefault();
+
+                target.scrollIntoView({
+                    behavior: "smooth"
+                });
+
+            }
+
+        });
+
+    });
 
     // ==========================================
-    // 7. SMOOTH SCROLL
-    // ==========================================
-
-    document.querySelectorAll('a[href^="#"]').forEach(
-        function (link) {
-
-            link.addEventListener("click", function (event) {
-
-                const target = document.querySelector(
-                    link.getAttribute("href")
-                );
-
-                if (target) {
-
-                    event.preventDefault();
-
-                    target.scrollIntoView({
-                        behavior: "smooth"
-                    });
-
-                }
-
-            });
-
-        }
-    );
-
-
-    // ==========================================
-    // 8. FINAL MESSAGE
+    // 10. FINAL MESSAGE
     // ==========================================
 
     console.log("Welcome to ShopZone!");
     console.log("ShopZone JavaScript is working!");
 
 });
+
 // ==========================================
 // LOAD SAVED REVIEWS FROM MONGODB
 // ==========================================
@@ -662,7 +687,9 @@ async function loadReviews() {
 
     try {
 
-        const response = await fetch("http://localhost:3001/api/reviews");
+        const response = await fetch(
+            `${API_BASE_URL}/api/reviews`
+        );
 
         if (!response.ok) {
             throw new Error("Could not load reviews.");
