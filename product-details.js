@@ -1,11 +1,11 @@
 
 document.addEventListener("DOMContentLoaded", async function () {
 
-    // Get product ID from URL
+    const API_BASE_URL = "https://shop-zone-production.up.railway.app";
+
     const params = new URLSearchParams(window.location.search);
     const productId = params.get("id");
 
-    // HTML elements
     const image = document.getElementById("detail-image");
     const name = document.getElementById("detail-name");
     const price = document.getElementById("detail-price");
@@ -15,18 +15,24 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     let selectedProduct = null;
 
-    // Get products from MongoDB
+    // Check HTML elements
+    if (!image || !name || !price || !description || !quantityInput || !addButton) {
+        console.error("Product details HTML elements are missing.");
+        return;
+    }
+
+    // Load product from database
     try {
-        const response = await fetch("https://shop-zone-production.up.railway.app/api/products");
+        const response = await fetch(`${API_BASE_URL}/api/products`);
 
         if (!response.ok) {
-            throw new Error("Could not load products");
+            throw new Error("Products could not load");
         }
 
         const products = await response.json();
 
         selectedProduct = products.find(function (product) {
-            return product._id === productId;
+            return String(product._id) === String(productId);
         });
 
         if (!selectedProduct) {
@@ -36,7 +42,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             return;
         }
 
-        // Display product information
         image.src = selectedProduct.image;
         image.alt = selectedProduct.name;
 
@@ -46,34 +51,48 @@ document.addEventListener("DOMContentLoaded", async function () {
         description.textContent =
             selectedProduct.description || "No description available.";
 
+        addButton.disabled = false;
+
     } catch (error) {
-        console.error("Error:", error);
+        console.error("Product Loading Error:", error);
         name.textContent = "Unable to load product";
-        description.textContent = "Please check your server connection.";
+        description.textContent = "Please try again later.";
         addButton.disabled = true;
+        return;
     }
 
-    // Add product to shopping cart
+    // Add to Cart
     addButton.addEventListener("click", function () {
 
-        if (!selectedProduct) return;
+        if (!selectedProduct) {
+            alert("Product is not available!");
+            return;
+        }
 
         let cart = [];
 
         try {
             cart = JSON.parse(localStorage.getItem("shopZoneCart")) || [];
+
+            if (!Array.isArray(cart)) {
+                cart = [];
+            }
         } catch (error) {
             cart = [];
         }
 
-        const quantity = Math.max(1, Number(quantityInput.value) || 1);
+        const quantity = Math.max(
+            1,
+            parseInt(quantityInput.value, 10) || 1
+        );
 
         const existingProduct = cart.find(function (item) {
-            return item.name === selectedProduct.name;
+            return String(item.name) === String(selectedProduct.name);
         });
 
         if (existingProduct) {
-            existingProduct.quantity += quantity;
+            existingProduct.quantity =
+                Number(existingProduct.quantity || 0) + quantity;
         } else {
             cart.push({
                 name: selectedProduct.name,
@@ -86,6 +105,13 @@ document.addEventListener("DOMContentLoaded", async function () {
         localStorage.setItem("shopZoneCart", JSON.stringify(cart));
 
         alert("Product added to cart successfully!");
+
+        addButton.textContent = "Added to Cart!";
+
+        setTimeout(function () {
+            addButton.textContent = "Add to Cart";
+        }, 1500);
+
     });
 
 });
